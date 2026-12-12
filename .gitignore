@@ -5,3 +5,12 @@ target/
 nbproject/
 nbactions.xml
 .DS_Store
+
+# Eclipse / Spring Tools
+.project
+.classpath
+.settings/
+bin/
+.factorypath
+.springBeans
+.sts4-cache/
