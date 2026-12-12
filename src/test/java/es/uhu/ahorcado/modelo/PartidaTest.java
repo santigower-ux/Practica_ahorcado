@@ -3,6 +3,8 @@ package es.uhu.ahorcado.modelo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.List;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -11,7 +13,7 @@ class PartidaTest {
     @Test
     @DisplayName("HU-01: la palabra se muestra con un guion por posicion")
     void palabraInicialOculta() {
-        Partida partida = new Partida("casa");
+        Partida partida = new Partida("casa", 6);
         assertEquals("_ _ _ _", partida.getPalabraOculta());
         assertEquals("CASA", partida.getPalabra());
     }
@@ -19,37 +21,55 @@ class PartidaTest {
     @Test
     @DisplayName("HU-02: una letra acertada aparece en todas sus posiciones")
     void aciertoEnTodasLasPosiciones() {
-        Partida partida = new Partida("CASA");
+        Partida partida = new Partida("CASA", 6);
         assertEquals(ResultadoIntento.ACIERTO, partida.intentar('a'));
         assertEquals("_ A _ A", partida.getPalabraOculta());
+        assertEquals(0, partida.getFallos());
     }
 
     @Test
     @DisplayName("HU-02: se admiten minusculas y mayusculas")
     void ignoraMayusculas() {
-        Partida partida = new Partida("casa");
+        Partida partida = new Partida("casa", 6);
         assertEquals(ResultadoIntento.ACIERTO, partida.intentar('C'));
         assertEquals(ResultadoIntento.ACIERTO, partida.intentar('s'));
         assertEquals("C _ S _", partida.getPalabraOculta());
     }
 
     @Test
-    @DisplayName("HU-02: una letra que no esta no descubre nada")
-    void letraAusente() {
-        Partida partida = new Partida("CASA");
+    @DisplayName("HU-03: cada fallo se registra y reduce los intentos")
+    void falloSeRegistra() {
+        Partida partida = new Partida("CASA", 6);
         assertEquals(ResultadoIntento.FALLO, partida.intentar('x'));
         assertEquals("_ _ _ _", partida.getPalabraOculta());
+        assertEquals(1, partida.getFallos());
+        assertEquals(5, partida.getIntentosRestantes());
+        assertEquals(List.of('X'), partida.getLetrasFalladas());
+    }
+
+    @Test
+    @DisplayName("HU-03: no se admiten mas de seis fallos")
+    void maximoSeisFallos() {
+        Partida partida = new Partida("SOL", 6);
+        for (char c : "abcdef".toCharArray()) {
+            partida.intentar(c);
+        }
+        assertEquals(6, partida.getFallos());
+        assertEquals(0, partida.getIntentosRestantes());
+        assertThrows(IllegalStateException.class, () -> partida.intentar('g'));
     }
 
     @Test
     void rechazaCaracteresQueNoSonLetras() {
-        Partida partida = new Partida("CASA");
+        Partida partida = new Partida("CASA", 6);
         assertThrows(IllegalArgumentException.class, () -> partida.intentar('3'));
+        assertEquals(0, partida.getFallos());
     }
 
     @Test
     void rechazaPalabrasInvalidas() {
-        assertThrows(IllegalArgumentException.class, () -> new Partida(""));
-        assertThrows(IllegalArgumentException.class, () -> new Partida("ca sa"));
+        assertThrows(IllegalArgumentException.class, () -> new Partida("", 6));
+        assertThrows(IllegalArgumentException.class, () -> new Partida("ca sa", 6));
+        assertThrows(IllegalArgumentException.class, () -> new Partida("CASA", 0));
     }
 }

@@ -1,6 +1,8 @@
 package es.uhu.ahorcado.modelo;
 
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -10,17 +12,26 @@ import java.util.Set;
 public class Partida {
 
     private final String palabra;
+    private final int maxFallos;
     private final Set<Character> acertadas = new LinkedHashSet<>();
+    private final List<Character> falladas = new ArrayList<>();
 
-    public Partida(String palabra) {
+    public Partida(String palabra, int maxFallos) {
         if (palabra == null || palabra.isBlank() || !palabra.chars().allMatch(Character::isLetter)) {
             throw new IllegalArgumentException("La palabra debe contener solo letras");
         }
+        if (maxFallos < 1) {
+            throw new IllegalArgumentException("El maximo de fallos debe ser mayor que 0");
+        }
         this.palabra = palabra.toUpperCase(Locale.ROOT);
+        this.maxFallos = maxFallos;
     }
 
-    /** HU-02: una letra acertada se descubre en todas sus posiciones. */
+    /** HU-02 y HU-03: una letra acertada se descubre en todas sus posiciones; un fallo suma un error. */
     public ResultadoIntento intentar(char letra) {
+        if (falladas.size() >= maxFallos) {
+            throw new IllegalStateException("Se han agotado los intentos");
+        }
         if (!Character.isLetter(letra)) {
             throw new IllegalArgumentException("Solo se admiten letras");
         }
@@ -29,6 +40,7 @@ public class Partida {
             acertadas.add(mayuscula);
             return ResultadoIntento.ACIERTO;
         }
+        falladas.add(mayuscula);
         return ResultadoIntento.FALLO;
     }
 
@@ -42,6 +54,18 @@ public class Partida {
             sb.append(acertadas.contains(c) ? c : '_');
         }
         return sb.toString();
+    }
+
+    public int getFallos() {
+        return falladas.size();
+    }
+
+    public int getIntentosRestantes() {
+        return maxFallos - falladas.size();
+    }
+
+    public List<Character> getLetrasFalladas() {
+        return List.copyOf(falladas);
     }
 
     public String getPalabra() {
