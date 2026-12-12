@@ -28,6 +28,25 @@ class PartidaTest {
     }
 
     @Test
+    @DisplayName("HU-02: una vocal con tilde cuenta como la vocal sin tilde")
+    void vocalConTildeEsAcierto() {
+        Partida partida = new Partida("SOL", 6);
+        assertEquals(ResultadoIntento.ACIERTO, partida.intentar('ó'));
+        assertEquals("_ O _", partida.getPalabraOculta());
+        assertEquals(0, partida.getFallos());
+    }
+
+    @Test
+    @DisplayName("HU-02: la Ñ es una letra distinta de la N")
+    void enyeNoSeConfundeConEne() {
+        Partida partida = new Partida("NIÑO", 6);
+        assertEquals(ResultadoIntento.ACIERTO, partida.intentar('ñ'));
+        assertEquals("_ _ Ñ _", partida.getPalabraOculta());
+        assertEquals(ResultadoIntento.ACIERTO, partida.intentar('n'));
+        assertEquals("N _ Ñ _", partida.getPalabraOculta());
+    }
+
+    @Test
     @DisplayName("HU-03: cada fallo se registra y reduce los intentos")
     void falloSeRegistra() {
         Partida partida = new Partida("CASA", 6);

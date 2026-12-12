@@ -1,5 +1,6 @@
 package es.uhu.ahorcado.modelo;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -23,8 +24,23 @@ public class Partida {
         if (maxFallos < 1) {
             throw new IllegalArgumentException("El maximo de fallos debe ser mayor que 0");
         }
-        this.palabra = palabra.toUpperCase(Locale.ROOT);
+        StringBuilder normalizada = new StringBuilder();
+        for (char c : palabra.toCharArray()) {
+            normalizada.append(normalizar(c));
+        }
+        this.palabra = normalizada.toString();
         this.maxFallos = maxFallos;
+    }
+
+    /** Pasa la letra a mayuscula y le quita la tilde o la dieresis (o y o con tilde cuentan igual). La Ñ se conserva. */
+    private static char normalizar(char letra) {
+        char mayuscula = String.valueOf(letra).toUpperCase(Locale.ROOT).charAt(0);
+        if (mayuscula == 'Ñ') {
+            return mayuscula;
+        }
+        String sinMarcas = Normalizer.normalize(String.valueOf(mayuscula), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "");
+        return sinMarcas.isEmpty() ? mayuscula : sinMarcas.charAt(0);
     }
 
     /** HU-02 y HU-03: una letra acertada se descubre en todas sus posiciones; un fallo suma un error. */
@@ -35,7 +51,7 @@ public class Partida {
         if (!Character.isLetter(letra)) {
             throw new IllegalArgumentException("Solo se admiten letras");
         }
-        char mayuscula = Character.toUpperCase(letra);
+        char mayuscula = normalizar(letra);
         if (palabra.indexOf(mayuscula) >= 0) {
             acertadas.add(mayuscula);
             return ResultadoIntento.ACIERTO;
