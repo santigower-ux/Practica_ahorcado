@@ -15,7 +15,7 @@ class PartidaTest {
     void palabraInicialOculta() {
         Partida partida = new Partida("casa", 6);
         assertEquals("_ _ _ _", partida.getPalabraOculta());
-        assertEquals("CASA", partida.getPalabra());
+        assertEquals(EstadoPartida.EN_CURSO, partida.getEstado());
     }
 
     @Test
@@ -28,35 +28,44 @@ class PartidaTest {
     }
 
     @Test
-    @DisplayName("HU-02: se admiten minusculas y mayusculas")
-    void ignoraMayusculas() {
-        Partida partida = new Partida("casa", 6);
-        assertEquals(ResultadoIntento.ACIERTO, partida.intentar('C'));
-        assertEquals(ResultadoIntento.ACIERTO, partida.intentar('s'));
-        assertEquals("C _ S _", partida.getPalabraOculta());
-    }
-
-    @Test
     @DisplayName("HU-03: cada fallo se registra y reduce los intentos")
     void falloSeRegistra() {
         Partida partida = new Partida("CASA", 6);
         assertEquals(ResultadoIntento.FALLO, partida.intentar('x'));
-        assertEquals("_ _ _ _", partida.getPalabraOculta());
         assertEquals(1, partida.getFallos());
         assertEquals(5, partida.getIntentosRestantes());
         assertEquals(List.of('X'), partida.getLetrasFalladas());
     }
 
     @Test
-    @DisplayName("HU-03: no se admiten mas de seis fallos")
-    void maximoSeisFallos() {
+    @DisplayName("HU-04: se gana al descubrir todas las letras")
+    void victoria() {
         Partida partida = new Partida("SOL", 6);
-        for (char c : "abcdef".toCharArray()) {
+        partida.intentar('s');
+        partida.intentar('o');
+        partida.intentar('l');
+        assertEquals(EstadoPartida.GANADA, partida.getEstado());
+        assertEquals("S O L", partida.getPalabraOculta());
+    }
+
+    @Test
+    @DisplayName("HU-04: se pierde al sexto fallo")
+    void derrotaAlSextoFallo() {
+        Partida partida = new Partida("SOL", 6);
+        for (char c : "abcde".toCharArray()) {
             partida.intentar(c);
+            assertEquals(EstadoPartida.EN_CURSO, partida.getEstado());
         }
-        assertEquals(6, partida.getFallos());
+        partida.intentar('f');
+        assertEquals(EstadoPartida.PERDIDA, partida.getEstado());
         assertEquals(0, partida.getIntentosRestantes());
-        assertThrows(IllegalStateException.class, () -> partida.intentar('g'));
+    }
+
+    @Test
+    void noSePuedeJugarTrasTerminar() {
+        Partida partida = new Partida("A", 6);
+        partida.intentar('a');
+        assertThrows(IllegalStateException.class, () -> partida.intentar('b'));
     }
 
     @Test

@@ -29,8 +29,8 @@ public class Partida {
 
     /** HU-02 y HU-03: una letra acertada se descubre en todas sus posiciones; un fallo suma un error. */
     public ResultadoIntento intentar(char letra) {
-        if (falladas.size() >= maxFallos) {
-            throw new IllegalStateException("Se han agotado los intentos");
+        if (getEstado() != EstadoPartida.EN_CURSO) {
+            throw new IllegalStateException("La partida ya ha terminado");
         }
         if (!Character.isLetter(letra)) {
             throw new IllegalArgumentException("Solo se admiten letras");
@@ -54,6 +54,17 @@ public class Partida {
             sb.append(acertadas.contains(c) ? c : '_');
         }
         return sb.toString();
+    }
+
+    /** HU-04: victoria al descubrir todas las letras, derrota al llegar al maximo de fallos. */
+    public EstadoPartida getEstado() {
+        if (palabra.chars().allMatch(c -> acertadas.contains((char) c))) {
+            return EstadoPartida.GANADA;
+        }
+        if (falladas.size() >= maxFallos) {
+            return EstadoPartida.PERDIDA;
+        }
+        return EstadoPartida.EN_CURSO;
     }
 
     public int getFallos() {
