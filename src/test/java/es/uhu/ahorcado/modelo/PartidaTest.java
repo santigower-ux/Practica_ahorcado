@@ -100,4 +100,53 @@ class PartidaTest {
         assertThrows(IllegalArgumentException.class, () -> new Partida("ca sa", 6));
         assertThrows(IllegalArgumentException.class, () -> new Partida("CASA", 0));
     }
+    @Test
+    @DisplayName("HU-07: repetir una letra acertada no consume intento")
+    void repetirAcertadaNoConsume() {
+        Partida partida = new Partida("CASA", 6);
+        partida.intentar('a');
+        assertEquals(ResultadoIntento.REPETIDA, partida.intentar('a'));
+        assertEquals("_ A _ A", partida.getPalabraOculta());
+        assertEquals(0, partida.getFallos());
+    }
+
+    @Test
+    @DisplayName("HU-07: repetir una letra fallada no suma otro fallo")
+    void repetirFalladaNoSumaFallo() {
+        Partida partida = new Partida("CASA", 6);
+        partida.intentar('x');
+        assertEquals(ResultadoIntento.REPETIDA, partida.intentar('x'));
+        assertEquals(1, partida.getFallos());
+        assertEquals(List.of('X'), partida.getLetrasFalladas());
+    }
+
+    @Test
+    @DisplayName("HU-07: la vocal con tilde cuenta como la misma letra repetida")
+    void vocalConTildeEsRepetida() {
+        Partida partida = new Partida("SOL", 6);
+        partida.intentar('o');
+        assertEquals(ResultadoIntento.REPETIDA, partida.intentar('ó'));
+        assertEquals(0, partida.getFallos());
+    }
+
+    @Test
+    @DisplayName("HU-07: mayuscula y minuscula son la misma letra repetida")
+    void mayusculaYMinusculaRepetida() {
+        Partida partida = new Partida("CASA", 6);
+        partida.intentar('X');
+        assertEquals(ResultadoIntento.REPETIDA, partida.intentar('x'));
+        assertEquals(1, partida.getFallos());
+    }
+
+    @Test
+    @DisplayName("HU-07: repetir una letra con cinco fallos no provoca la derrota")
+    void repetirNoProvocaDerrota() {
+        Partida partida = new Partida("SOL", 6);
+        for (char c : "abcde".toCharArray()) {
+            partida.intentar(c);
+        }
+        assertEquals(ResultadoIntento.REPETIDA, partida.intentar('a'));
+        assertEquals(5, partida.getFallos());
+        assertEquals(EstadoPartida.EN_CURSO, partida.getEstado());
+    }
 }
