@@ -2,5 +2,6 @@ package es.uhu.ahorcado.modelo;
 
 public enum ResultadoIntento {
     ACIERTO,
-    FALLO
+    FALLO,
+    REPETIDA
 }

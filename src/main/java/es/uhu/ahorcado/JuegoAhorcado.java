@@ -116,7 +116,11 @@ public class JuegoAhorcado implements CommandLineRunner {
                 continue;
             }
             ResultadoIntento resultado = partida.intentar(entrada.charAt(0));
-            consola.escribir(resultado == ResultadoIntento.ACIERTO ? "Acierto." : "Fallo.");
+            switch (resultado) {
+            case ACIERTO -> consola.escribir("Acierto.");
+            case FALLO -> consola.escribir("Fallo.");
+            case REPETIDA -> consola.escribir("Ya habias dicho esa letra. No cuenta como intento.");
+            }
         }
 
         mostrarTablero(partida);

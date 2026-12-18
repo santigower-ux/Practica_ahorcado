@@ -43,7 +43,10 @@ public class Partida {
         return sinMarcas.isEmpty() ? mayuscula : sinMarcas.charAt(0);
     }
 
-    /** HU-02 y HU-03: una letra acertada se descubre en todas sus posiciones; un fallo suma un error. */
+    /**
+     * HU-02 y HU-03: una letra acertada se descubre en todas sus posiciones; un fallo suma un error.
+     * HU-07: repetir una letra ya dicha (acertada o fallada) no consume intento.
+     */
     public ResultadoIntento intentar(char letra) {
         if (getEstado() != EstadoPartida.EN_CURSO) {
             throw new IllegalStateException("La partida ya ha terminado");
@@ -52,6 +55,9 @@ public class Partida {
             throw new IllegalArgumentException("Solo se admiten letras");
         }
         char mayuscula = normalizar(letra);
+        if (acertadas.contains(mayuscula) || falladas.contains(mayuscula)) {
+            return ResultadoIntento.REPETIDA;
+        }
         if (palabra.indexOf(mayuscula) >= 0) {
             acertadas.add(mayuscula);
             return ResultadoIntento.ACIERTO;
