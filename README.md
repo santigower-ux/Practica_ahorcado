@@ -68,6 +68,10 @@ src/main/java/es/uhu/ahorcado/
   vista/                     dibujo del ahorcado
 ```
 
+## Diccionario
+
+`src/main/resources/palabras.txt` es la lista de palabras con la que se comprueba que la palabra propuesta existe. Procede del fichero `words.spanish.latin1` del paquete `wspanish` de Debian, versión 1.0.30 (<https://sources.debian.org/src/wspanish/1.0.30/>), cuya lista de palabras es de dominio público. Se ha convertido de Latin-1 a UTF-8 sin otros cambios: 86.016 palabras en minúsculas y en forma de diccionario, sin plurales ni formas verbales.
+
 ## Documentación de la práctica
 
 - `Plan_PSM_E1.pdf`: plan de medición (E1).

@@ -33,4 +33,17 @@ public class ConsolaEstandar implements Consola {
     public void escribir(String texto) {
         System.out.println(texto);
     }
+    @Override
+    public String leerOculto(String mensaje) {
+        java.io.Console terminal = System.console();
+        if (terminal != null) {
+            char[] leido = terminal.readPassword("%s", mensaje);
+            return leido == null ? null : new String(leido);
+        }
+        String linea = leerLinea(mensaje);
+        for (int i = 0; i < 40; i++) {
+            System.out.println();
+        }
+        return linea;
+    }
 }

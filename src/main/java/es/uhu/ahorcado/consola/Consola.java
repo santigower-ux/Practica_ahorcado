@@ -9,4 +9,7 @@ public interface Consola {
     String leerLinea(String mensaje);
 
     void escribir(String texto);
+    default String leerOculto(String mensaje) {
+        return leerLinea(mensaje);
+    }
 }
