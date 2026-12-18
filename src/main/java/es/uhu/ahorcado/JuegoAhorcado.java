@@ -55,9 +55,11 @@ public class JuegoAhorcado implements CommandLineRunner {
         jugarCompeticion();
     }
 
-    /** HU-05: dos jugadores; se sortea quien propone primero y el otro adivina. */
+    /** HU-05 y HU-06: dos jugadores al mejor de cinco; se sortea quien propone primero y los roles se alternan. */
     public Competicion jugarCompeticion() {
         consola.escribir("=== JUEGO DEL AHORCADO: DOS JUGADORES ===");
+        consola.escribir("Gana el primero que llegue a " + Competicion.VICTORIAS_PARA_GANAR
+                + " victorias (al mejor de cinco).");
         String jugador1 = pedirNombre("Nombre del jugador 1: ", null);
         String jugador2 = jugador1 == null ? null : pedirNombre("Nombre del jugador 2: ", jugador1);
         if (jugador2 == null) {
@@ -67,13 +69,27 @@ public class JuegoAhorcado implements CommandLineRunner {
         Competicion competicion = new Competicion(jugador1, jugador2, random);
         consola.escribir("Por sorteo, propone primero " + competicion.getProponente() + ".");
 
-        String palabra = pedirPalabra(competicion.getProponente());
-        if (palabra == null) {
-            consola.escribir("Fin de la entrada. Partida abandonada.");
-            return competicion;
+        int numeroPartida = 1;
+        while (!competicion.haTerminado()) {
+            consola.escribir("");
+            consola.escribir("--- Partida " + numeroPartida + ": propone " + competicion.getProponente()
+                    + ", adivina " + competicion.getAdivinador() + " ---");
+            String palabra = pedirPalabra(competicion.getProponente());
+            if (palabra == null) {
+                consola.escribir("Fin de la entrada. Partida abandonada.");
+                return competicion;
+            }
+            EstadoPartida estado = jugar(palabra);
+            if (estado == EstadoPartida.EN_CURSO) {
+                return competicion;
+            }
+            competicion.registrarResultado(estado);
+            mostrarMarcador(competicion);
+            numeroPartida++;
         }
-        consola.escribir("Adivina " + competicion.getAdivinador() + ".");
-        jugar(palabra);
+
+        consola.escribir("");
+        consola.escribir("Gana la competicion " + competicion.getGanador() + ".");
         return competicion;
     }
 
@@ -146,6 +162,7 @@ public class JuegoAhorcado implements CommandLineRunner {
             }
         }
     }
+    
 
     private void mostrarTablero(Partida partida) {
         consola.escribir("");
@@ -155,5 +172,12 @@ public class JuegoAhorcado implements CommandLineRunner {
                 .map(String::valueOf)
                 .collect(Collectors.joining(" "));
         consola.escribir("Fallos (" + partida.getFallos() + "/" + maxFallos + "): " + falladas);
+    }
+    
+    private void mostrarMarcador(Competicion competicion) {
+        String jugador1 = competicion.getJugadores().get(0);
+        String jugador2 = competicion.getJugadores().get(1);
+        consola.escribir("Marcador: " + jugador1 + " " + competicion.getVictorias(jugador1)
+                + " - " + competicion.getVictorias(jugador2) + " " + jugador2);
     }
 }
