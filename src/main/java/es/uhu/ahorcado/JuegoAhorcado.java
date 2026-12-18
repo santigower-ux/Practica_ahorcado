@@ -50,9 +50,30 @@ public class JuegoAhorcado implements CommandLineRunner {
         this(selector, dibujo, consola, propiedades, new ValidadorLibre(), new Random());
     }
 
+    /** Menu inicial: partida contra el sistema (v1.0) o competicion de dos jugadores (v1.1). */
     @Override
     public void run(String... args) {
-        jugarCompeticion();
+        consola.escribir("=== JUEGO DEL AHORCADO ===");
+        consola.escribir("1. Un jugador contra el sistema");
+        consola.escribir("2. Dos jugadores al mejor de cinco");
+        while (true) {
+            String opcion = consola.leerLinea("Elige una opcion (1 o 2): ");
+            if (opcion == null) {
+                consola.escribir("Fin de la entrada.");
+                return;
+            }
+            switch (opcion.trim()) {
+                case "1" -> {
+                    jugar();
+                    return;
+                }
+                case "2" -> {
+                    jugarCompeticion();
+                    return;
+                }
+                default -> consola.escribir("Opcion no valida.");
+            }
+        }
     }
 
     /** HU-05 y HU-06: dos jugadores al mejor de cinco; se sortea quien propone primero y los roles se alternan. */

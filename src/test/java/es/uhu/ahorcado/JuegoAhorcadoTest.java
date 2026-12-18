@@ -206,4 +206,29 @@ class JuegoAhorcadoTest {
         assertEquals(null, juegoConDiccionario(consola).jugarCompeticion());
         assertTrue(consola.texto().contains("Partida abandonada"));
     }
+    @Test
+    @DisplayName("HU-08: desde el menu se puede jugar contra el sistema, como en v1.0")
+    void menuContraElSistema() {
+        ConsolaFalsa consola = new ConsolaFalsa("1", "s", "o", "l");
+        juegoConDiccionario(consola).run();
+        assertTrue(consola.texto().contains("Has ganado. La palabra era SOL."));
+        assertFalse(consola.texto().contains("DOS JUGADORES"));
+    }
+
+    @Test
+    @DisplayName("HU-06: desde el menu se puede jugar la competicion de dos jugadores")
+    void menuDosJugadores() {
+        ConsolaFalsa consola = new ConsolaFalsa("2", "Ana", "Luis", "SOL", "s", "o", "l");
+        juegoConDiccionario(consola).run();
+        assertTrue(consola.texto().contains("DOS JUGADORES"));
+        assertTrue(consola.texto().contains("Marcador:"));
+    }
+
+    @Test
+    void menuOpcionNoValidaSeVuelveAPedir() {
+        ConsolaFalsa consola = new ConsolaFalsa("3", "", "1", "s", "o", "l");
+        juegoConDiccionario(consola).run();
+        assertTrue(consola.texto().contains("Opcion no valida."));
+        assertTrue(consola.texto().contains("Has ganado. La palabra era SOL."));
+    }
 }
