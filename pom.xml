@@ -13,7 +13,7 @@
 
     <groupId>es.uhu.cmepps</groupId>
     <artifactId>ahorcado</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <name>ahorcado</name>
     <description>Juego del ahorcado en consola (practica PSM, CMEPPS 2026/2027)</description>
 
